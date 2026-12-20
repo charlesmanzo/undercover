@@ -1,0 +1,294 @@
+:root {
+  color-scheme: light dark;
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --midnight: #073b4c;
+  --sea-mist: #cdd8db;
+
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: var(--midnight);
+  --accent: #037a5c;
+  --link: #0b6a8a;
+  --muted: color-mix(in srgb, var(--ink) 68%, transparent);
+  --tint: color-mix(in srgb, var(--ink) 5%, transparent);
+
+  font-family: "Instrument Sans", system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--page);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #04232e;
+    --panel: #000000;
+    --ink: var(--sea-mist);
+    --accent: var(--sea-green);
+    --link: #6fcbe8;
+    --tint: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--link);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.25;
+  margin: 0 0 0.75rem;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.15rem;
+  color: var(--accent);
+}
+
+h3 {
+  font-size: 1rem;
+  margin-top: 1.5rem;
+}
+
+h4 {
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+}
+
+.mono,
+code,
+pre {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.9em;
+}
+
+.muted {
+  color: var(--muted);
+  font-weight: normal;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 0.5rem;
+}
+
+.wordmark {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.tagline {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+.top nav {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.top nav a {
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.top nav a[aria-current="page"] {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 3rem;
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.count-number {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--midnight);
+}
+
+.status-waiting,
+.decision-decline {
+  background: var(--coral);
+}
+
+.status-in_progress {
+  background: var(--cerulean);
+  color: #ffffff;
+}
+
+.status-waiting_for_sign_off,
+.decision-refer {
+  background: var(--marigold);
+}
+
+.status-decided,
+.decision-approve {
+  background: var(--sea-green);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+th,
+td {
+  padding: 0.5rem 0.6rem;
+  vertical-align: top;
+}
+
+tbody tr:nth-child(odd) {
+  background: var(--tint);
+}
+
+tfoot th {
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.number {
+  text-align: right;
+}
+
+.queue td {
+  vertical-align: middle;
+}
+
+.claim-header {
+  margin-bottom: 1.25rem;
+}
+
+.claim-header p {
+  margin: 0.25rem 0;
+}
+
+.claim-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.decision-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.amount {
+  font-size: 1.5rem;
+}
+
+.story {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 1.3rem;
+  line-height: 1.4;
+  margin: 1rem 0;
+}
+
+.document {
+  background: var(--tint);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.document p {
+  margin: 0;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+  margin: 0;
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+}
+
+.history {
+  padding-left: 1.1rem;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .claim-grid,
+  .counts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

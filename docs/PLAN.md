@@ -47,9 +47,9 @@ Success criteria:
 
 ## Phase 4: Dashboard, the queue and the claim
 Builds: the brand's fonts and colors, in light and dark mode. The queue page shows counts by status and a colored badge on each claim. The claim page shows the story, items, documents, policy, history, decision, reason, section, payout and payment state.
-- [ ] `npm run check:ts` passes, with vitest covering the queue, the claim page and each status at 80% or more.
-- [ ] Playwright MCP: the queue shows 25 claims and the counts, and opening CLM-1001 shows its decision and reasons.
-- [ ] Playwright MCP: screenshots in light and dark mode follow BRAND.md: the fonts, the colors, no edge borders, and amounts like $1,250.00.
+- [x] `npm run check:ts` passes, with vitest covering the queue, the claim page and each status at 80% or more.
+- [x] Playwright MCP: the queue shows 25 claims and the counts, and opening CLM-1001 shows its decision and reasons.
+- [x] Playwright MCP: screenshots in light and dark mode follow BRAND.md: the fonts, the colors, no edge borders, and amounts like $1,250.00.
 
 ## Phase 5: Dashboard, live steps, sign-off and the instructions
 Builds: the claim page polls for steps every 2 seconds while the claim is in progress. A claim waiting for sign-off gets a panel with a handler picker. The instructions get their own read-only page.
