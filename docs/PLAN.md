@@ -59,12 +59,12 @@ Builds: the claim page polls for steps every 2 seconds while the claim is in pro
 
 ## Phase 6: End to end, the full queue and handover
 Builds: the Playwright tests, run on their own ports with a fresh database. The proxy's target in the Vite config comes from an environment variable. `docs/STATUS.md` gets the run commands.
-- [ ] e2e tests cover four things: the queue, a decision set up through the API, a sign-off that releases the payment, and the instructions page.
-- [ ] e2e passes while `npm run dev` is running, and the dev database is unchanged afterwards.
-- [ ] `npm run reset`, then `uv run -m agent`, works the whole queue. Every claim ends decided or waiting_for_sign_off, and nothing over $1,000 is paid.
-- [ ] Playwright MCP: the dashboard shows the finished queue.
-- [ ] STATUS.md lists `npm run dev`, `npm run reset`, `uv run -m agent`, `uv run -m agent CLM-1001` and `npm run check`.
-- [ ] `npm run check` passes in full.
+- [x] e2e tests cover four things: the queue, a decision set up through the API, a sign-off that releases the payment, and the instructions page.
+- [x] e2e passes while `npm run dev` is running, and the dev database is unchanged afterwards.
+- [x] `npm run reset`, then `uv run -m agent`, works the whole queue. Every claim ends decided or waiting_for_sign_off, and nothing over $1,000 is paid.
+- [x] Playwright MCP: the dashboard shows the finished queue.
+- [x] STATUS.md lists `npm run dev`, `npm run reset`, `uv run -m agent`, `uv run -m agent CLM-1001` and `npm run check`.
+- [x] `npm run check` passes in full.
 
 ## Changed while building
 - Phase 5 changed how a claim ends, compared with Phase 2. `record_decision` now leaves the claim in progress, and a new operation, `finish_claim`, ends the agent's run. It moves the claim to decided or waiting_for_sign_off, or back to waiting if the agent recorded no decision. `run()` calls it last. The agent pays after it decides, so a claim marked decided at the decision made the dashboard stop following it before the payment and the final steps arrived. The $1,000 rule is unchanged.
