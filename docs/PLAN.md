@@ -39,11 +39,11 @@ Builds: the five tools; `run()`, which fetches the instructions, starts the clai
 5. Record the decision, then pay if it approved the claim.
 
 Success criteria:
-- [ ] Stub-model tests run a whole claim through the real API: the tools are called, the steps are posted, the decision is recorded and the payment is made.
-- [ ] In a stub-model test, the agent tries to pay $1,250.00. The tool returns the refusal, and the claim stays waiting_for_sign_off.
-- [ ] CLI tests: with no argument, the agent works only the waiting claims, in queue order; with an id, it works that one claim.
-- [ ] Live: `uv run -m agent CLM-1001` records and prints a decision with a payout, a reason and a policy section. I check that decision against the wording.
-- [ ] Live: the steps for CLM-1001 show each tool call, in order.
+- [x] Stub-model tests run a whole claim through the real API: the tools are called, the steps are posted, the decision is recorded and the payment is made.
+- [x] In a stub-model test, the agent tries to pay $1,250.00. The tool returns the refusal, and the claim stays waiting_for_sign_off.
+- [x] CLI tests: with no argument, the agent works only the waiting claims, in queue order; with an id, it works that one claim.
+- [x] Live: `uv run -m agent CLM-1001` records and prints a decision with a payout, a reason and a policy section. I check that decision against the wording.
+- [x] Live: the steps for CLM-1001 show each tool call, in order.
 
 ## Phase 4: Dashboard, the queue and the claim
 Builds: the brand's fonts and colors, in light and dark mode. The queue page shows counts by status and a colored badge on each claim. The claim page shows the story, items, documents, policy, history, decision, reason, section, payout and payment state.

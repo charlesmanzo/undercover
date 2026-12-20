@@ -2,6 +2,7 @@ import builtins
 import io
 import os
 import runpy
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -113,3 +114,9 @@ def test_every_operation_is_documented_with_required_inputs(client):
                 ref = operation["requestBody"]["content"]["application/json"]["schema"]
                 schema = schemas[ref["$ref"].split("/")[-1]]
                 assert set(schema["required"]) == set(schema["properties"])
+
+
+def test_requests_at_once_seed_the_database_once(client):
+    with ThreadPoolExecutor(8) as pool:
+        responses = list(pool.map(client.get, ["/api/claims/CLM-1001"] * 8))
+    assert {response.status_code for response in responses} == {200}

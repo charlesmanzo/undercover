@@ -3,12 +3,14 @@
 import json
 import os
 import sqlite3
+import threading
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).parent.parent
 DATA = ROOT / "data"
 DEFAULT_PATH = ROOT / "backend" / "undercover.db"
+SEEDING = threading.Lock()
 
 SCHEMA = """
 CREATE TABLE claims (
@@ -78,8 +80,9 @@ def seed(path: Path) -> None:
 def connect() -> sqlite3.Connection:
     """Open the database, seeding it first if it does not exist yet."""
     path = database_path()
-    if not path.exists():
-        seed(path)
+    with SEEDING:
+        if not path.exists():
+            seed(path)
     conn = sqlite3.connect(path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
