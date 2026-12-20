@@ -6,7 +6,11 @@ import { claim, claimRoutes, reset, stubApi, summary } from "./testing";
 afterEach(reset);
 
 function stub() {
-  stubApi({ "GET /api/claims": [summary(claim)], ...claimRoutes(claim) });
+  stubApi({
+    "GET /api/claims": [summary(claim)],
+    "GET /api/instructions": { instructions: "You decide claims." },
+    ...claimRoutes(claim),
+  });
 }
 
 it("opens on the queue", async () => {
@@ -45,4 +49,21 @@ it("opens a claim from the address", async () => {
   expect(
     await screen.findByText("My flight home from Rome", { exact: false }),
   ).toBeDefined();
+});
+
+it("opens the agent's instructions", async () => {
+  window.location.hash = "#/instructions";
+  stub();
+  render(<App />);
+  expect(
+    await screen.findByRole("heading", { name: "Agent instructions" }),
+  ).toBeDefined();
+  expect(
+    screen
+      .getByRole("link", { name: "Agent instructions" })
+      .getAttribute("aria-current"),
+  ).toBe("page");
+  expect(
+    screen.getByRole("link", { name: "Queue" }).getAttribute("aria-current"),
+  ).toBeNull();
 });

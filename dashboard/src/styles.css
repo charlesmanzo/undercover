@@ -286,6 +286,93 @@ dd {
   margin: 0;
 }
 
+.working {
+  font-weight: 600;
+  color: var(--link);
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.step {
+  background: var(--tint);
+  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.step p {
+  margin: 0.25rem 0 0;
+}
+
+.step code {
+  display: block;
+}
+
+.step summary code {
+  display: inline;
+}
+
+.step summary {
+  cursor: pointer;
+}
+
+.step-kind {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.step pre,
+.instructions {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0.5rem 0 0;
+}
+
+.refused {
+  background: var(--raspberry);
+  color: #ffffff;
+}
+
+.sign-off {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+select,
+button {
+  font: inherit;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: none;
+}
+
+select {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+button {
+  background: var(--sea-green);
+  color: var(--midnight);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 @media (max-width: 900px) {
   .claim-grid,
   .counts {

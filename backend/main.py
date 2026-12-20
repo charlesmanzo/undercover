@@ -217,15 +217,15 @@ def record_decision(claim_id: str, decision: Decision, db: Database) -> dict[str
     claim = claim_record(db, claim_id)
     if claim["status"] != "in_progress":
         raise HTTPException(409, f"Claim {claim_id} is not in progress")
+    if claim["paid_amount"] is not None:
+        raise HTTPException(409, f"Claim {claim_id} is already paid")
     if decision.decision != "approve" and decision.payout != 0:
         raise HTTPException(422, "A decline or a refer has a payout of $0.00")
-    over_limit = decision.payout > APPROVAL_LIMIT
     with db:
         db.execute(
-            "UPDATE claims SET status = ?, decision = ?, payout = ?, reason = ?, "
+            "UPDATE claims SET decision = ?, payout = ?, reason = ?, "
             "policy_section = ?, decided_at = ? WHERE claim_id = ?",
             (
-                "waiting_for_sign_off" if over_limit else "decided",
                 decision.decision,
                 decision.payout,
                 decision.reason,
@@ -233,6 +233,25 @@ def record_decision(claim_id: str, decision: Decision, db: Database) -> dict[str
                 now(),
                 claim_id,
             ),
+        )
+    return claim_record(db, claim_id)
+
+
+@app.post("/api/claims/{claim_id}/finish", operation_id="finish_claim")
+def finish_claim(claim_id: str, db: Database) -> dict[str, Any]:
+    """End the agent's work on a claim, which goes back to the queue if undecided."""
+    claim = claim_record(db, claim_id)
+    if claim["status"] != "in_progress":
+        raise HTTPException(409, f"Claim {claim_id} is not in progress")
+    if claim["decision"] is None:
+        status = "waiting"
+    elif claim["payout"] > APPROVAL_LIMIT:
+        status = "waiting_for_sign_off"
+    else:
+        status = "decided"
+    with db:
+        db.execute(
+            "UPDATE claims SET status = ? WHERE claim_id = ?", (status, claim_id)
         )
     return claim_record(db, claim_id)
 

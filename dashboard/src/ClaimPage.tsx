@@ -1,17 +1,39 @@
-import { type Claim, type History, type Policy, useJson } from "./api";
+import {
+  type Claim,
+  type Handler,
+  type History,
+  type Policy,
+  REFRESH_MS,
+  useJson,
+} from "./api";
 import { DecisionBadge, StatusBadge } from "./Badge";
 import { date, label, money } from "./format";
+import { SignOff } from "./SignOff";
+import { Steps } from "./Steps";
 
-function payment(claim: Claim): string {
+function isWorking(claim: Claim | undefined): boolean {
+  return !claim || claim.status === "waiting" || claim.status === "in_progress";
+}
+
+function payment(claim: Claim, handlers: Handler[]): string {
   if (claim.decision !== "approve") return "No payment.";
-  if (claim.paid_amount !== null) return `Paid ${money(claim.paid_amount)}.`;
+  if (claim.paid_amount !== null) {
+    const paid = `Paid ${money(claim.paid_amount)}`;
+    const handler = handlers.find(
+      (each) => each.handler_id === claim.signed_off_by,
+    );
+    return handler ? `${paid} after sign-off by ${handler.name}.` : `${paid}.`;
+  }
   if (claim.status === "waiting_for_sign_off") {
     return "The payment waits for a handler's sign-off.";
   }
   return "Not paid yet.";
 }
 
-function Decision({ claim }: Readonly<{ claim: Claim }>) {
+function Decision({
+  claim,
+  handlers,
+}: Readonly<{ claim: Claim; handlers: Handler[] }>) {
   return (
     <section className="panel" aria-label="Decision">
       <h2>Decision</h2>
@@ -23,7 +45,7 @@ function Decision({ claim }: Readonly<{ claim: Claim }>) {
           </p>
           <p>{claim.reason}</p>
           <p className="muted">Policy section: {claim.policy_section}</p>
-          <p>{payment(claim)}</p>
+          <p>{payment(claim, handlers)}</p>
         </>
       ) : (
         <p className="muted">The agent has not decided this claim yet.</p>
@@ -142,7 +164,14 @@ function TheHistory({ customerId }: Readonly<{ customerId: string }>) {
 }
 
 export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
-  const { data: claim, error } = useJson<Claim>(`/api/claims/${claimId}`, 0);
+  const {
+    data: claim,
+    error,
+    replace,
+  } = useJson<Claim>(`/api/claims/${claimId}`, (data) =>
+    isWorking(data) ? REFRESH_MS : 0,
+  );
+  const { data: handlers = [] } = useJson<Handler[]>("/api/handlers", 0);
 
   if (!claim) {
     return error ? (
@@ -170,10 +199,14 @@ export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
       </header>
       <div className="claim-grid">
         <div className="column">
-          <Decision claim={claim} />
+          <Decision claim={claim} handlers={handlers} />
+          {claim.status === "waiting_for_sign_off" && (
+            <SignOff claim={claim} handlers={handlers} onSignedOff={replace} />
+          )}
           <TheClaim claim={claim} />
         </div>
         <div className="column">
+          <Steps claimId={claim.claim_id} status={claim.status} />
           <ThePolicy policyId={claim.policy_id} />
           <TheHistory customerId={claim.customer_id} />
         </div>

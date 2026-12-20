@@ -25,6 +25,7 @@ def worked(monkeypatch, backend):
             },
         )
         backend.post(f"/api/claims/{claim_id}/payment", json={"amount": 100.0})
+        backend.post(f"/api/claims/{claim_id}/finish")
 
     monkeypatch.setattr(main, "run", run)
     return claim_ids

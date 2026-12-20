@@ -53,9 +53,9 @@ Builds: the brand's fonts and colors, in light and dark mode. The queue page sho
 
 ## Phase 5: Dashboard, live steps, sign-off and the instructions
 Builds: the claim page polls for steps every 2 seconds while the claim is in progress. A claim waiting for sign-off gets a panel with a handler picker. The instructions get their own read-only page.
-- [ ] Vitest: polling stops once the claim is decided, a sign-off sends the handler and then shows the claim as paid, and the instructions page has no way to edit them.
-- [ ] Playwright MCP: while `uv run -m agent CLM-1002` runs, its steps appear on the claim page.
-- [ ] Playwright MCP: on a claim set up through the API as approved for $1,250.00, I sign off as Dana Whitfield, and the claim shows as decided and paid.
+- [x] Vitest: polling stops once the claim is decided, a sign-off sends the handler and then shows the claim as paid, and the instructions page has no way to edit them.
+- [x] Playwright MCP: while `uv run -m agent CLM-1002` runs, its steps appear on the claim page.
+- [x] Playwright MCP: on a claim set up through the API as approved for $1,250.00, I sign off as Dana Whitfield, and the claim shows as decided and paid.
 
 ## Phase 6: End to end, the full queue and handover
 Builds: the Playwright tests, run on their own ports with a fresh database. The proxy's target in the Vite config comes from an environment variable. `docs/STATUS.md` gets the run commands.
@@ -65,6 +65,9 @@ Builds: the Playwright tests, run on their own ports with a fresh database. The 
 - [ ] Playwright MCP: the dashboard shows the finished queue.
 - [ ] STATUS.md lists `npm run dev`, `npm run reset`, `uv run -m agent`, `uv run -m agent CLM-1001` and `npm run check`.
 - [ ] `npm run check` passes in full.
+
+## Changed while building
+- Phase 5 changed how a claim ends, compared with Phase 2. `record_decision` now leaves the claim in progress, and a new operation, `finish_claim`, ends the agent's run. It moves the claim to decided or waiting_for_sign_off, or back to waiting if the agent recorded no decision. `run()` calls it last. The agent pays after it decides, so a claim marked decided at the decision made the dashboard stop following it before the payment and the final steps arrived. The $1,000 rule is unchanged.
 
 ## Not in this plan
 - Scoring the agent against `data/evals/`, which I won't open unless you ask

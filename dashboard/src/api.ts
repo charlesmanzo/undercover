@@ -111,11 +111,15 @@ export interface Loaded<T> {
   error: string | undefined;
 }
 
-export function useJson<T>(path: string, refreshMs: number): Loaded<T> {
+export function useJson<T>(
+  path: string,
+  refreshMs: number | ((data: T | undefined) => number),
+): Loaded<T> & { replace: (data: T) => void } {
   const [loaded, setLoaded] = useState<Loaded<T>>({
     data: undefined,
     error: undefined,
   });
+  const ms = typeof refreshMs === "number" ? refreshMs : refreshMs(loaded.data);
 
   useEffect(() => {
     let live = true;
@@ -130,12 +134,17 @@ export function useJson<T>(path: string, refreshMs: number): Loaded<T> {
       );
     };
     load();
-    const timer = refreshMs > 0 ? window.setInterval(load, refreshMs) : 0;
+    const timer = ms > 0 ? window.setInterval(load, ms) : 0;
     return () => {
       live = false;
       window.clearInterval(timer);
     };
-  }, [path, refreshMs]);
+  }, [path, ms]);
 
-  return loaded;
+  return {
+    ...loaded,
+    replace: (data: T) => {
+      setLoaded({ data, error: undefined });
+    },
+  };
 }

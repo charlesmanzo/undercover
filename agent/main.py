@@ -132,4 +132,5 @@ def run(claim_id: str, thread_id: str, llm: BaseChatModel | None = None) -> str:
                 for message in state["messages"]:
                     post_steps(client, claim_id, thread_id, message)
                     reply = str(message.text)
+        client.post(f"/api/claims/{claim_id}/finish").raise_for_status()
     return reply

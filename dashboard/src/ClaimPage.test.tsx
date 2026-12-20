@@ -1,15 +1,17 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import type { Claim } from "./api";
+import type { Claim, Step } from "./api";
 import { ClaimPage } from "./ClaimPage";
 import {
   Failure,
   approved,
   claim,
   claimRoutes,
+  handlers,
   history,
   policy,
   reset,
+  steps,
   stubApi,
 } from "./testing";
 
@@ -140,4 +142,114 @@ it("shows that it is loading", () => {
   );
   render(<ClaimPage claimId="CLM-1001" />);
   expect(screen.getByText("Loading CLM-1001...")).toBeDefined();
+});
+
+it("follows the agent's work until it finishes, then stops", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  let current: Claim = {
+    ...claim,
+    status: "in_progress",
+    thread_id: "thread-1",
+  };
+  let currentSteps: Step[] = steps.slice(0, 1);
+  const fetchMock = stubApi({
+    ...claimRoutes(claim),
+    "GET /api/claims/CLM-1001": () => current,
+    "GET /api/claims/CLM-1001/steps": () => currentSteps,
+  });
+  render(<ClaimPage claimId="CLM-1001" />);
+  expect(
+    await screen.findByText("The agent is working on this claim."),
+  ).toBeDefined();
+  expect(screen.queryByText("Approved, $340.00.")).toBeNull();
+
+  currentSteps = steps;
+  await act(() => vi.advanceTimersByTimeAsync(2000));
+  expect(await screen.findByText("Approved, $340.00.")).toBeDefined();
+
+  current = approved;
+  await act(() => vi.advanceTimersByTimeAsync(2000));
+  expect(await screen.findByText("Paid $340.00.")).toBeDefined();
+  expect(screen.queryByText("The agent is working on this claim.")).toBeNull();
+
+  const calls = () =>
+    fetchMock.mock.calls.filter(([path]) => path.startsWith("/api/claims/"))
+      .length;
+  const before = calls();
+  await act(() => vi.advanceTimersByTimeAsync(10000));
+  expect(calls()).toBe(before);
+});
+
+const waitingForSignOff: Claim = {
+  ...approved,
+  status: "waiting_for_sign_off",
+  payout: 1250,
+  paid_amount: null,
+  paid_at: null,
+};
+
+it("signs off a payout over the limit, which pays it", async () => {
+  const fetchMock = stubApi({
+    ...claimRoutes(waitingForSignOff),
+    "GET /api/handlers": [
+      ...handlers,
+      {
+        ...handlers[1],
+        handler_id: "HND-09",
+        name: "Sam Lee",
+        can_approve_over_limit: false,
+      },
+    ],
+    "POST /api/claims/CLM-1001/sign-off": {
+      ...waitingForSignOff,
+      status: "decided",
+      paid_amount: 1250,
+      signed_off_by: "HND-01",
+    },
+  });
+  render(<ClaimPage claimId="CLM-1001" />);
+
+  const button = await screen.findByRole<HTMLButtonElement>("button", {
+    name: "Sign off and pay $1,250.00",
+  });
+  expect(button.disabled).toBe(true);
+  await screen.findByRole("option", {
+    name: "Dana Whitfield, Senior Claims Handler",
+  });
+  expect(screen.queryByRole("option", { name: /Sam Lee/ })).toBeNull();
+
+  fireEvent.change(screen.getByLabelText("Handler"), {
+    target: { value: "HND-01" },
+  });
+  fireEvent.click(button);
+
+  expect(
+    await screen.findByText("Paid $1,250.00 after sign-off by Dana Whitfield."),
+  ).toBeDefined();
+  expect(screen.queryByRole("region", { name: "Sign-off" })).toBeNull();
+  const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
+  expect(post?.[1]?.body).toBe(JSON.stringify({ handler_id: "HND-01" }));
+});
+
+it("says why a sign-off failed", async () => {
+  stubApi({
+    ...claimRoutes(waitingForSignOff),
+    "POST /api/claims/CLM-1001/sign-off": new Failure(
+      403,
+      "Marcus Oyelaran cannot sign off this payout",
+    ),
+  });
+  render(<ClaimPage claimId="CLM-1001" />);
+  await screen.findByRole("option", {
+    name: "Marcus Oyelaran, Claims Handler",
+  });
+  fireEvent.change(screen.getByLabelText("Handler"), {
+    target: { value: "HND-02" },
+  });
+  fireEvent.click(screen.getByRole("button"));
+
+  expect((await screen.findByRole("alert")).textContent).toBe(
+    "Error: Marcus Oyelaran cannot sign off this payout",
+  );
+  expect(screen.getByRole<HTMLButtonElement>("button").disabled).toBe(false);
 });
