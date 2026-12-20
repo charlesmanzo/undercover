@@ -23,12 +23,12 @@ Builds: seeding from `data/` into `backend/undercover.db` (gitignored, with its 
 
 ## Phase 2: Backend decisions, payments and sign-off
 Builds: six more operations. `start_claim`, `add_step` and `list_steps` handle a run. `record_decision` takes the decision, payout, reason and policy section; the payout is required, and it's $0 for a decline or a refer. `pay_claim` takes the amount, and `sign_off` takes a handler id. An approval over $1,000 goes to waiting_for_sign_off; every other decision goes to decided.
-- [ ] Tests cover every status change, and `start_claim` refuses a claim that's decided or waiting for sign-off.
-- [ ] Paying $1,250.00 before sign-off returns 403 and records nothing. The claim stays waiting_for_sign_off.
-- [ ] A payment is refused when the claim was declined or referred, when the amount differs from the approved payout, and when the claim is already paid.
-- [ ] A sign-off records the handler, pays the payout and marks the claim decided.
-- [ ] A curl walk-through on CLM-1001 ends with the claim decided and paid: start it, add a step, approve $420.00, then pay.
-- [ ] `npm run check:python` passes with coverage of at least 80%.
+- [x] Tests cover every status change, and `start_claim` refuses a claim that's decided or waiting for sign-off.
+- [x] Paying $1,250.00 before sign-off returns 403 and records nothing. The claim stays waiting_for_sign_off.
+- [x] A payment is refused when the claim was declined or referred, when the amount differs from the approved payout, and when the claim is already paid.
+- [x] A sign-off records the handler, pays the payout and marks the claim decided.
+- [x] A curl walk-through on CLM-1001 ends with the claim decided and paid: start it, add a step, approve $420.00, then pay.
+- [x] `npm run check:python` passes with coverage of at least 80%.
 
 ## Phase 3: The UnderCover Agent
 Builds: the five tools; `run()`, which fetches the instructions, starts the claim and posts steps as it streams; and `agent/__main__.py` for `uv run -m agent` and `uv run -m agent CLM-1001`. The instructions tell the agent to work in this order:
