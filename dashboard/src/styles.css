@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   --sea-green: #06d6a0;
   --marigold: #ffc145;
   --coral: #f78c6b;
@@ -8,29 +8,19 @@
   --midnight: #073b4c;
   --sea-mist: #cdd8db;
 
-  --page: #f0f4f5;
-  --panel: #ffffff;
-  --ink: var(--midnight);
-  --accent: #037a5c;
-  --link: #0b6a8a;
+  --page: #04232e;
+  --panel: #000000;
+  --ink: var(--sea-mist);
+  --accent: var(--sea-green);
+  --link: color-mix(in srgb, var(--sea-green) 75%, #ffffff);
   --muted: color-mix(in srgb, var(--ink) 68%, transparent);
-  --tint: color-mix(in srgb, var(--ink) 5%, transparent);
+  --tint: color-mix(in srgb, var(--sea-green) 9%, transparent);
+  --tint-strong: color-mix(in srgb, var(--sea-green) 18%, transparent);
 
   font-family: "Instrument Sans", system-ui, sans-serif;
   line-height: 1.5;
   color: var(--ink);
   background: var(--page);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #04232e;
-    --panel: #000000;
-    --ink: var(--sea-mist);
-    --accent: var(--sea-green);
-    --link: #6fcbe8;
-    --tint: color-mix(in srgb, var(--ink) 8%, transparent);
-  }
 }
 
 body {
@@ -39,6 +29,11 @@ body {
 
 a {
   color: var(--link);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sea-green);
+  outline-offset: 2px;
 }
 
 h1,
@@ -121,8 +116,8 @@ pre {
 }
 
 .top nav a[aria-current="page"] {
-  background: var(--panel);
-  color: var(--ink);
+  background: var(--sea-green);
+  color: var(--midnight);
 }
 
 main {
@@ -156,6 +151,7 @@ main {
   font-size: 2rem;
   font-weight: 500;
   line-height: 1;
+  color: var(--accent);
 }
 
 .badge {
@@ -197,7 +193,7 @@ th {
   text-align: left;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--link);
 }
 
 th,
@@ -208,6 +204,10 @@ td {
 
 tbody tr:nth-child(odd) {
   background: var(--tint);
+}
+
+.queue tbody tr:hover {
+  background: var(--tint-strong);
 }
 
 tfoot th {
@@ -326,7 +326,7 @@ dd {
 .step-kind {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--link);
 }
 
 .step pre,
@@ -357,7 +357,7 @@ button {
 }
 
 select {
-  background: var(--tint);
+  background: var(--tint-strong);
   color: var(--ink);
 }
 
@@ -369,7 +369,8 @@ button {
 }
 
 button:disabled {
-  opacity: 0.5;
+  background: var(--tint-strong);
+  color: var(--muted);
   cursor: default;
 }
 
